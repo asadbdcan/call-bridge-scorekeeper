@@ -101,11 +101,35 @@ export default function App() {
   const calculateRoundScore = (call, scored) => {
     const callNum = typeof call === 'number' ? call : parseInt(call);
     const scoredNum = typeof scored === 'number' ? scored : parseInt(scored);
+    
+    // Special case: called 0
     if (callNum === 0 && scoredNum > 0) return -scoredNum;
+    if (callNum === 0 && scoredNum === 0) return 0;
+    
     const halfOrMore = callNum >= totalLeads / 2;
-    if (scoredNum > callNum) return halfOrMore ? -(callNum + 2) : -callNum;
-    else if (scoredNum === callNum) return halfOrMore ? callNum + 2 : callNum;
-    else return halfOrMore ? -(callNum + 2) : -callNum;
+    
+    if (halfOrMore) {
+      // Called >= 50% of total leads
+      if (scoredNum === callNum) {
+        // Exact match: gain call + 2 bonus
+        return callNum + 2;
+      } else {
+        // Any mismatch (higher OR lower): lose call + 2
+        return -(callNum + 2);
+      }
+    } else {
+      // Called < 50% of total leads
+      if (scoredNum === callNum) {
+        // Exact match: gain call
+        return callNum;
+      } else if (scoredNum > callNum) {
+        // Scored more: lose scored amount
+        return -scoredNum;
+      } else {
+        // Scored less: lose called amount
+        return -callNum;
+      }
+    }
   };
 
   const lockCalls = () => {
@@ -290,24 +314,27 @@ export default function App() {
                 </div>
 
                 <div className="bg-cyan-50 p-3 rounded-xl">
-                  <p className="font-bold text-cyan-700 mb-2">🏆 Scoring</p>
+                  <p className="font-bold text-cyan-700 mb-2">🏆 Scoring Rules</p>
                   <div className="space-y-1 text-xs">
-                    <p>✓ <strong>Match call (≥ half leads):</strong> +call +2 🎯</p>
-                    <p>✗ <strong>Miss call (≥ half leads):</strong> -(call +2)</p>
-                    <p>✓ <strong>Match call (&lt; half leads):</strong> +call</p>
-                    <p>✗ <strong>Miss call (&lt; half leads):</strong> -call</p>
+                    <p className="font-bold text-cyan-800">Call &lt; 50% leads:</p>
+                    <p>• Match exactly → <span className="text-green-600 font-bold">+call</span></p>
+                    <p>• Score &gt; call → <span className="text-red-600 font-bold">-scored</span></p>
+                    <p>• Score &lt; call → <span className="text-red-600 font-bold">-call</span></p>
+                    <p className="font-bold text-cyan-800 mt-2">Call ≥ 50% leads:</p>
+                    <p>• Match exactly → <span className="text-green-600 font-bold">+call +2 🎯</span></p>
+                    <p>• Any mismatch → <span className="text-red-600 font-bold">-(call +2)</span></p>
                   </div>
                 </div>
 
                 <div className="bg-amber-50 p-3 rounded-xl">
-                  <p className="font-bold text-amber-700 mb-1">💡 Examples (10 leads)</p>
+                  <p className="font-bold text-amber-700 mb-1">💡 Examples (8 leads)</p>
                   <div className="text-xs space-y-0.5">
-                    <p>Call 7, Score 7 → <span className="text-green-600 font-bold">+9 pts</span> 🎯</p>
-                    <p>Call 7, Score 5 → <span className="text-red-600 font-bold">-9 pts</span></p>
                     <p>Call 3, Score 3 → <span className="text-green-600 font-bold">+3 pts</span></p>
-                    <p>Call 3, Score 4 → <span className="text-red-600 font-bold">-3 pts</span></p>
+                    <p>Call 3, Score 4 → <span className="text-red-600 font-bold">-4 pts</span></p>
                     <p>Call 3, Score 2 → <span className="text-red-600 font-bold">-3 pts</span></p>
-                    <p>Call 0, Score 1 → <span className="text-red-600 font-bold">-1 pt</span></p>
+                    <p className="mt-1">Call 4, Score 4 → <span className="text-green-600 font-bold">+6 pts</span> 🎯</p>
+                    <p>Call 4, Score 5 → <span className="text-red-600 font-bold">-6 pts</span></p>
+                    <p>Call 4, Score 3 → <span className="text-red-600 font-bold">-6 pts</span></p>
                   </div>
                 </div>
               </div>
