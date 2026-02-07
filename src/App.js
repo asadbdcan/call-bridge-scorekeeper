@@ -22,7 +22,7 @@ export default function App() {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [callError, setCallError] = useState('');
-  const [scoredError, setScoredError] = useState('');
+  //const [scoredError, setScoredError] = useState('');
   const [callsLocked, setCallsLocked] = useState(false);
 
   useEffect(() => {
